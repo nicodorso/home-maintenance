@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Home">
+<title>Home Maintenance</title>
+<style>
+  :root{
+    --ink:#14181f; --muted:#5a6270; --bg:#f4f5f7; --card:#fff; --line:#dfe2e8;
+    --accent:#1d5fd1; --ok:#17794a; --warn:#b45309; --bad:#b42318;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:18px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
+  h1{font-size:26px;margin:0}
+  .sub{color:var(--muted);font-size:15px}
+  main{padding:4px 16px 110px;max-width:720px;margin:0 auto}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom);z-index:6}
+  nav button{flex:1;border:0;background:none;padding:12px 4px 10px;font-size:14px;color:var(--muted);font-weight:600}
+  nav button .ic{display:block;font-size:22px;line-height:1.1}
+  nav button.on{color:var(--accent)}
+  .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;line-height:20px;margin-left:4px;vertical-align:middle}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+  .t{font-weight:650;font-size:18px}
+  .meta{color:var(--muted);font-size:15px;margin-top:2px}
+  .due-bad{color:var(--bad);font-weight:650}
+  .due-warn{color:var(--warn);font-weight:650}
+  .due-ok{color:var(--ok);font-weight:650}
+  .tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:1px 8px;color:var(--muted);margin-right:6px}
+  button.btn,label.btn{display:inline-block;border:0;border-radius:10px;padding:10px 16px;font-size:16px;font-weight:650;background:var(--accent);color:#fff;text-align:center}
+  button.btn.sec,label.btn.sec{background:#e8ebf1;color:var(--ink)}
+  button.btn.bad{background:#fde8e6;color:var(--bad)}
+  .btn.sm{padding:8px 12px;font-size:15px}
+  button:disabled{opacity:.6}
+  .ghost{background:none;border:0;color:var(--accent);font-size:16px;font-weight:600;padding:6px 0}
+  input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #c5cad3;border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:84px}
+  label{display:block;font-size:14px;color:var(--muted);font-weight:600;margin:12px 0 4px}
+  label.btn{margin:0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .search{margin:10px 0 4px}
+  .stat{display:flex;gap:10px;margin:8px 0 2px}
+  .stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:13px;color:var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:30px 10px}
+  .chips{display:flex;gap:8px;margin:10px 0}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 14px;font-size:15px;font-weight:600;color:var(--muted)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .asset{display:flex;gap:12px;align-items:center}
+  .thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#e8ebf1;flex:none}
+  .thumb.ph{display:flex;align-items:center;justify-content:center;font-size:26px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .grid .cell{position:relative}
+  .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#e8ebf1;display:block}
+  .grid .lab{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px}
+  .tag.src{background:#eef3fd;border-color:#c9d8f6;color:#1d4aa3}
+  .tag.low{background:#fff7e6;border-color:#f1d28a;color:var(--warn)}
+  .tag.prog{background:#e8f6ee;border-color:#b9e0c9;color:var(--ok)}
+  .card.sug{border-color:#c9d8f6;background:#fbfcff}
+  .banner{background:#eef3fd;border:1px solid #c9d8f6;border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0}
+  .banner.err{background:#fde8e6;border-color:#f3b8b3;color:var(--bad)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  a.src{color:var(--accent);font-size:14px;font-weight:600}
+  .note{background:#fff7e6;border:1px solid #f1d28a;border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
+  .modal-bg{position:fixed;inset:0;background:rgba(10,14,20,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .modal{background:#fff;width:100%;max-width:720px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;
+    padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
+  .modal h3{margin:0 0 4px;font-size:21px}
+  .actions{display:flex;gap:10px;margin-top:18px}
+  .actions .btn{flex:1}
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+  .lb img{max-width:100%;max-height:70vh;border-radius:8px}
+  .lb .actions{width:100%;max-width:420px}
+  .lb .msg{color:#fff;margin:10px}
+  .lock{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
+  .lock .box{width:100%;max-width:340px}
+  .err{color:var(--bad);font-size:15px;margin-top:8px;min-height:20px}
+  .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#14181f;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:40;max-width:90%}
+</style>
+</head>
+<body>
+
+<div class="lock" id="lock" style="display:none">
+  <div class="box">
+    <h1>Home</h1>
+    <p class="sub">Enter your PIN (stored only on this device).</p>
+    <input id="pinIn" type="password" autocomplete="off" placeholder="PIN">
+    <div class="err" id="pinErr"></div>
+    <div class="actions"><button class="btn" id="pinGo">Unlock</button></div>
+  </div>
+</div>
+
+<header>
+  <h1>Home</h1>
+  <div class="sub" id="sub">Loading…</div>
+</header>
+<main id="main"></main>
+
+<nav id="nav">
+  <button data-v="due"><span class="ic">⏰</span>Due<span id="dueBadge"></span></button>
+  <button data-v="done"><span class="ic">✅</span>Done</button>
+  <button data-v="tasks"><span class="ic">🔧</span>Tasks</button>
+  <button data-v="assets"><span class="ic">🏠</span>Assets</button>
+</nav>
+
+<div id="modalRoot"></div>
+<div id="lbRoot"></div>
+
+<script>
+// ====== CONFIG ======
+// Paste your Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
+const BACKEND_URL = 'PASTE_WEB_APP_URL_HERE';
+
+// ====== ASSET TEMPLATES ======
+const APPLIANCE_TYPES = ['Refrigerator','Dishwasher','Oven / Range','Cooktop','Microwave','Range hood','Washer','Dryer',
+  'Garbage disposal','Water softener','Garage door opener','Other appliance'];
+const sel = (k,l,o)=>({k,l,t:'select',o});
+const SYSTEM_TYPES = {
+  'Roof': [sel('material','Material',['Asphalt shingle','Clay / concrete tile','Metal','Flat / membrane','Wood shake','Other']),
+           {k:'last_inspected',l:'Last inspected',t:'date'}, sel('condition','Condition',['Good','Fair','Poor','Unknown'])],
+  'Electrical panel': [{k:'amps',l:'Amps',t:'number'}, sel('wiring','Wiring type',['Copper','Aluminum','Knob & tube','Unknown']),
+           {k:'location',l:'Panel location',t:'text'}],
+  'Plumbing': [sel('supply','Supply pipe',['Copper','PEX','CPVC','Galvanized','Polybutylene','Unknown']),
+           sel('drain','Drain pipe',['ABS / PVC','Cast iron','Clay','Unknown']), {k:'shutoff',l:'Main shutoff location',t:'text'}],
+  'HVAC': [sel('hvac_type','Type',['Central AC + furnace','Heat pump','Furnace only','Mini-split','Other']),
+           sel('fuel','Fuel',['Gas','Electric','Other']), {k:'filter',l:'Filter size',t:'text'}, {k:'location',l:'Location',t:'text'}],
+  'Water heater': [sel('wh_type','Type',['Tank - gas','Tank - electric','Tankless - gas','Tankless - electric','Heat pump']),
+           {k:'gallons',l:'Capacity (gal)',t:'number'}, {k:'location',l:'Location',t:'text'}],
+  'Windows': [sel('frame','Frame',['Vinyl','Aluminum','Wood','Fiberglass','Mixed']), sel('glazing','Glazing',['Single','Double','Other'])],
+  'Foundation': [sel('found_type','Type',['Slab','Raised (crawlspace)','Basement','Pier & beam','Unknown'])],
+  'Sewer line': [sel('sewer_mat','Material',['ABS / PVC','Cast iron','Clay','Unknown']), {k:'last_scoped',l:'Last camera scope',t:'date'}],
+  'Exterior siding': [sel('siding','Material',['Stucco','Wood','Vinyl','Fiber cement','Brick / stone','Other']), {k:'paint',l:'Paint color / brand',t:'text'}],
+  'Other system': []
+};
+function typesFor(kind){ return kind==='system' ? Object.keys(SYSTEM_TYPES) : APPLIANCE_TYPES; }
+function fieldsFor(kind,type){ return kind==='system' ? (SYSTEM_TYPES[type]||[]) : []; }
+
+// ====== STATE ======
+let DATA = { tasks: [], log: [], assets: [], profile: {}, jobs: [] };
+let VIEW = 'due';
+let LOGQ = '', ASSETQ = '', AFILTER = 'all';
+let cur = null; // asset being edited in the modal
+const IMG = {}; const IMG_BUSY = {};
+try{ Object.assign(IMG, JSON.parse(localStorage.getItem('hm_img')||'{}')); }catch(e){}
+
+// ====== HELPERS ======
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function pd(s){ const p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2],12); }
+function isDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s||''); }
+function fmt(s){ if(!isDate(s)) return s||'—'; return pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+function diffDays(a,b){ return Math.round((pd(b)-pd(a))/86400000); }
+function money(n){ return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3200); }
+function jparse(s,def){ try{ return s ? JSON.parse(s) : def; }catch(e){ return def; } }
+function photosOf(a){ return Array.isArray(a.photos) ? a.photos : jparse(a.photos,[]); }
+function attrsOf(a){ return (a.attrs && typeof a.attrs==='object') ? a.attrs : jparse(a.attrs,{}); }
+function assetById(id){ return (DATA.assets||[]).find(a=>a.id===id); }
+function ageOf(a){ const y=parseInt(String(a.installed||'').slice(0,4),10); return (y>1900) ? new Date().getFullYear()-y : null; }
+
+function getPin(){ try{ return localStorage.getItem('hm_pin')||''; }catch(e){ return window.__pin||''; } }
+function setPin(p){ try{ localStorage.setItem('hm_pin',p); }catch(e){ window.__pin=p; } }
+function clearPin(){ try{ localStorage.removeItem('hm_pin'); }catch(e){ window.__pin=''; } }
+
+async function api(action, payload){
+  if(BACKEND_URL.indexOf('PASTE_')===0) throw new Error('Backend URL not set in index.html');
+  const res = await fetch(BACKEND_URL, {
+    method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(Object.assign({action, pin:getPin()}, payload||{}))
+  });
+  const j = await res.json();
+  if(!j.ok){
+    if(j.error==='bad_pin'){ clearPin(); showLock('Wrong PIN'); }
+    throw new Error(j.error);
+  }
+  return j.data;
+}
+const SRC_LABEL = {manufacturer_manual:'📘 Manufacturer manual', manufacturer_site:'🏭 Manufacturer site', industry_guidance:'📑 Best-practice guidance', general_knowledge:'💭 General knowledge'};
+function safeUrl(u){ return /^https?:\/\//i.test(u||'') ? u : ''; }
+function friendly(e){
+  const m=e.message||String(e);
+  if(m==='web_search_disabled') return 'Web search is not enabled for your Anthropic organization (enable it in the Claude Console), then try again';
+  if(m==='timed_out') return 'The lookup timed out — try again';
+  if(m==='tool_rejected') return 'The API rejected the web search/fetch tools — see SETUP.md (Troubleshooting)';
+  if(m==='too_many_turns') return 'The lookup took too many steps — try again';
+  if(m==='import_not_json') return 'That doesn’t look like the JSON block — paste the whole code block from the chat';
+  if(m==='import_no_assets') return 'No items found in what you pasted';
+  if(m==='import_no_plans') return 'No research results found in what you pasted';
+  if(m==='no_claude_key') return 'Add CLAUDE_API_KEY in Script Properties first';
+  if(m.indexOf('claude_error_')===0) return 'Claude API error ('+m.slice(13)+') — check the API key / model';
+  if(m==='unreadable_response') return 'Could not read a result from that photo';
+  return m;
+}
+
+let PREV_JOBS = {}, POLL = null;
+function setData(d){
+  DATA = Object.assign({tasks:[],log:[],assets:[],profile:{},jobs:[]}, d);
+  try{ localStorage.setItem('hm_cache', JSON.stringify(DATA)); }catch(e){}
+  // Announce finished / failed suggestion jobs, and keep polling while any are running
+  (DATA.jobs||[]).forEach(j=>{
+    const was=PREV_JOBS[j.id];
+    if(was && (was==='queued'||was==='running')){
+      if(j.status==='done') toast('Suggestions ready for '+j.asset_name+' — see Due tab');
+      else if(j.status==='error') toast('Suggestion lookup failed: '+friendly({message:j.error}));
+    }
+    PREV_JOBS[j.id]=j.status;
+  });
+  const busy=(DATA.jobs||[]).some(j=>j.status==='queued'||j.status==='running');
+  if(busy && !POLL) POLL=setInterval(async()=>{ try{ setData(await api('load')); }catch(e){} }, 6000);
+  if(!busy && POLL){ clearInterval(POLL); POLL=null; }
+  render();
+  if($('#modalRoot').innerHTML) refreshPlan();
+}
+
+// ====== LOCK ======
+function showLock(msg){ $('#lock').style.display='flex'; $('#pinErr').textContent=msg||''; setTimeout(()=>$('#pinIn').focus(),50); }
+$('#pinGo').onclick = async ()=>{
+  const v = $('#pinIn').value.trim(); if(!v) return;
+  setPin(v); $('#pinErr').textContent='Checking…';
+  try{ const d = await api('load'); $('#lock').style.display='none'; $('#pinIn').value=''; setData(d); }
+  catch(e){ if(e.message!=='bad_pin') $('#pinErr').textContent='Error: '+e.message; }
+};
+$('#pinIn').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pinGo').click(); });
+
+// ====== NAV ======
+$('#nav').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  VIEW=b.dataset.v; render(); window.scrollTo(0,0);
+});
+
+// ====== IMAGES (private Drive; fetched through the backend, cached on device) ======
+async function hydrate(){
+  const els=[...document.querySelectorAll('img[data-img]')];
+  els.forEach(e=>{ const u=IMG[e.dataset.img]; if(u && e.getAttribute('src')!==u) e.src=u; });
+  const need=[...new Set(els.map(e=>e.dataset.img))].filter(id=>!IMG[id] && !IMG_BUSY[id]);
+  for(let i=0;i<need.length;i+=6){
+    const batch=need.slice(i,i+6); batch.forEach(id=>IMG_BUSY[id]=1);
+    try{
+      const got=await api('getImages',{ids:batch});
+      Object.assign(IMG,got);
+      try{ localStorage.setItem('hm_img',JSON.stringify(IMG)); }catch(e){}
+    }catch(e){}
+    batch.forEach(id=>delete IMG_BUSY[id]);
+    document.querySelectorAll('img[data-img]').forEach(e=>{ const u=IMG[e.dataset.img]; if(u) e.src=u; });
+  }
+}
+
+async function loadBitmap(file){
+  try{ return await createImageBitmap(file,{imageOrientation:'from-image'}); }
+  catch(e){
+    return await new Promise((res,rej)=>{ const u=URL.createObjectURL(file); const i=new Image();
+      i.onload=()=>res(i); i.onerror=rej; i.src=u; });
+  }
+}
+async function shrink(file,max,q){
+  const b=await loadBitmap(file);
+  const w=b.naturalWidth||b.width, h=b.naturalHeight||b.height;
+  const s=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement('canvas'); c.width=Math.round(w*s); c.height=Math.round(h*s);
+  c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+}
+function blobB64(blob){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(blob); });
+}
+
+// ====== RENDER ======
+// Tickets you're actually working with (suggestions and dismissed ones are excluded)
+function activeTasks(){ return DATA.tasks.filter(t=>t.active!=='no' && t.status!=='suggested' && t.status!=='dismissed'); }
+function suggestedTasks(){ return DATA.tasks.filter(t=>t.status==='suggested'); }
+function runningJobs(){ return (DATA.jobs||[]).filter(j=>j.status==='queued'||j.status==='running'); }
+function failedJobs(){ return (DATA.jobs||[]).filter(j=>j.status==='error' && !DISMISSED_JOBS[j.id]); }
+const DISMISSED_JOBS = {};
+function srcTag(t){
+  let h='';
+  if(t.source_type && SRC_LABEL[t.source_type]) h+='<span class="tag src">'+SRC_LABEL[t.source_type]+'</span>';
+  if(t.confidence==='low') h+='<span class="tag low">⚠ low confidence</span>';
+  return h;
+}
+function lifeOf(a){ return jparse(a.life,null); }
+function lifeText(a){
+  const L=lifeOf(a); if(!L||!L.high) return '';
+  const age=ageOf(a);
+  const span=(L.low&&L.low!==L.high)?L.low+'–'+L.high:String(L.high);
+  if(age==null) return 'Typical life ~'+span+' yrs (estimate)';
+  if(age>=L.high) return '<span class="due-bad">Past typical life</span> (~'+span+' yrs, estimate)';
+  const left1=Math.max(0,L.low-age), left2=L.high-age;
+  return 'Typical life ~'+span+' yrs · roughly '+(left1===left2?left2:left1+'–'+left2)+' left (rough estimate)';
+}
+function dueInfo(t){
+  const n = diffDays(today(), t.next_due);
+  if(isNaN(n)) return {cls:'', txt:'No due date', n:99999};
+  if(n<0) return {cls:'due-bad', txt:Math.abs(n)+' day'+(Math.abs(n)===1?'':'s')+' overdue', n};
+  if(n===0) return {cls:'due-warn', txt:'Due today', n};
+  if(n<=14) return {cls:'due-warn', txt:'Due in '+n+' day'+(n===1?'':'s'), n};
+  return {cls:'due-ok', txt:'Due in '+n+' days', n};
+}
+
+function render(){
+  const main = $('#main');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===VIEW));
+  const overdue = activeTasks().filter(t=>dueInfo(t).n<0).length;
+  $('#dueBadge').innerHTML = overdue ? '<span class="badge">'+overdue+'</span>' : '';
+  if(VIEW==='due') main.innerHTML = viewDue();
+  else if(VIEW==='done') main.innerHTML = viewDone();
+  else if(VIEW==='tasks') main.innerHTML = viewTasks();
+  else main.innerHTML = viewAssets();
+  $('#sub').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  bind(); hydrate();
+}
+
+function assetTag(t){ const a=t.asset_id && assetById(t.asset_id); return a ? '<span class="tag">🔗 '+esc(a.name)+'</span>' : ''; }
+
+function taskCard(t){
+  const di = dueInfo(t);
+  const last = t.last_done ? 'Last done '+fmt(t.last_done) : 'Never logged';
+  const issue = t.kind==='issue';
+  return '<div class="card" data-edit="'+esc(t.id)+'"><div class="row"><div>'+
+    '<div class="t">'+esc(t.task)+'</div>'+
+    '<div class="meta">'+(issue?'<span class="tag low">Issue</span>':'<span class="tag">'+esc(t.category||'General')+'</span>')+
+      (t.status==='in_progress'?'<span class="tag prog">In progress</span>':'')+assetTag(t)+srcTag(t)+(issue?'':'every '+esc(t.every_days)+' days')+'</div>'+
+    '<div class="meta"><span class="'+di.cls+'">'+di.txt+'</span> · '+fmt(t.next_due)+'</div>'+
+    (issue?'':'<div class="meta">'+last+'</div>')+
+    (t.rationale?'<div class="meta">'+esc(t.rationale)+'</div>':'')+
+    (t.notes?'<div class="meta">'+esc(t.notes)+'</div>':'')+
+    '</div><button class="btn sm" data-done="'+esc(t.id)+'">Done</button></div></div>';
+}
+
+function sugCard(t){
+  const url=safeUrl(t.source_url);
+  return '<div class="card sug"><div class="t">'+esc(t.task)+'</div>'+
+    '<div class="meta"><span class="tag">'+esc(t.category||'General')+'</span>'+assetTag(t)+srcTag(t)+'</div>'+
+    '<div class="meta">Every '+esc(t.every_days)+' days · first due '+fmt(t.next_due)+' · '+(t.who==='pro'?'hire a pro':'DIY')+'</div>'+
+    (t.rationale?'<div class="meta">'+esc(t.rationale)+'</div>':'')+
+    (url?'<div class="meta"><a class="src" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">View source ↗</a></div>':'')+
+    '<div class="btns"><button class="btn sm" data-sacc="'+esc(t.id)+'">Accept</button>'+
+    '<button class="btn sec sm" data-sedit="'+esc(t.id)+'">Edit</button>'+
+    '<button class="btn bad sm" data-sdis="'+esc(t.id)+'">Dismiss</button></div></div>';
+}
+
+function jobBanners(){
+  let h='';
+  runningJobs().forEach(j=>{ h+='<div class="banner">⏳ Looking up maintenance guidance for <b>'+esc(j.asset_name)+'</b>… this can take a few minutes. You can leave this screen; suggestions will appear here.</div>'; });
+  failedJobs().forEach(j=>{ h+='<div class="banner err">Couldn’t finish the lookup for <b>'+esc(j.asset_name)+'</b>: '+esc(friendly({message:j.error}))+' <button class="ghost" data-jdis="'+esc(j.id)+'">Dismiss</button></div>'; });
+  return h;
+}
+
+function viewDue(){
+  const ts = activeTasks().map(t=>({t, n:dueInfo(t).n})).sort((a,b)=>a.n-b.n);
+  const over = ts.filter(x=>x.n<0), soon = ts.filter(x=>x.n>=0&&x.n<=30), later = ts.filter(x=>x.n>30);
+  const sug = suggestedTasks();
+  let h = jobBanners();
+  if(sug.length) h += '<h2>💡 Suggested ('+sug.length+')</h2><div class="meta" style="margin-bottom:8px">Review these before they become tickets. Source and confidence are shown on each; verify anything marked low confidence.</div>'+
+    sug.map(sugCard).join('')+'<div style="margin:4px 0 8px"><button class="ghost" id="accAll">Accept all '+sug.length+'</button></div>';
+  if(over.length) h += '<h2>Overdue ('+over.length+')</h2>'+over.map(x=>taskCard(x.t)).join('');
+  if(soon.length) h += '<h2>Next 30 days</h2>'+soon.map(x=>taskCard(x.t)).join('');
+  if(later.length) h += '<h2>Later</h2>'+later.map(x=>taskCard(x.t)).join('');
+  if(!ts.length) h = '<div class="empty">No tasks yet. Add some on the Tasks tab.</div>';
+  return h;
+}
+
+function viewDone(){
+  const yr = today().slice(0,4);
+  const thisYear = DATA.log.filter(l=>String(l.date).slice(0,4)===yr);
+  const spend = thisYear.reduce((s,l)=>s+(Number(l.cost)||0),0);
+  let list = DATA.log.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)) || String(b.logged_at).localeCompare(String(a.logged_at)));
+  const q = LOGQ.toLowerCase();
+  if(q) list = list.filter(l=>(l.task+' '+l.notes).toLowerCase().includes(q));
+  let h = '<div class="stat"><div><b>'+thisYear.length+'</b><span>done in '+yr+'</span></div><div><b>'+money(spend)+'</b><span>spent in '+yr+'</span></div></div>'+
+    '<input class="search" id="logQ" placeholder="Search completed tasks" value="'+esc(LOGQ)+'">'+
+    '<div style="margin:8px 0"><button class="ghost" id="addPast">+ Log something not on my task list</button></div>';
+  if(!list.length) return h+'<div class="empty">Nothing logged yet.</div>';
+  let curM = '';
+  list.forEach(l=>{
+    const mon = pd(l.date).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    if(mon!==curM){ curM=mon; h += '<h2>'+mon+'</h2>'; }
+    h += '<div class="card"><div class="row"><div><div class="t">'+esc(l.task)+'</div>'+
+      '<div class="meta">'+fmt(l.date)+(l.cost!==''&&l.cost!=null?' · '+money(l.cost):'')+'</div>'+
+      (l.notes?'<div class="meta">'+esc(l.notes)+'</div>':'')+
+      '</div><button class="btn sec sm" data-undo="'+esc(l.id)+'">Undo</button></div></div>';
+  });
+  return h;
+}
+
+function viewTasks(){
+  const gk = t => (t.kind==='issue'?'0':'1')+(t.category||'');
+  const ts = activeTasks().slice().sort((a,b)=>gk(a).localeCompare(gk(b))||a.task.localeCompare(b.task));
+  let h = '<div style="margin:10px 0;display:flex;gap:8px"><button class="btn" id="addTask">+ Add task</button><button class="btn sec" id="addIssue">Report an issue</button></div>';
+  let c='';
+  ts.forEach(t=>{
+    const grp = t.kind==='issue' ? 'Open issues' : (t.category||'General');
+    if(grp!==c){ c=grp; h+='<h2>'+esc(c)+'</h2>'; }
+    const di=dueInfo(t);
+    h += '<div class="card" data-edit="'+esc(t.id)+'"><div class="t">'+esc(t.task)+'</div>'+
+      '<div class="meta">'+assetTag(t)+srcTag(t)+(t.status==='in_progress'?'<span class="tag prog">In progress</span>':'')+
+      (t.kind==='issue'?'Reported '+fmt(t.created||t.next_due):'Every '+esc(t.every_days)+' days · <span class="'+di.cls+'">'+fmt(t.next_due)+'</span>')+'</div>'+
+      '<div class="meta">'+(t.last_done?'Last done '+fmt(t.last_done):'Never logged')+'</div></div>';
+  });
+  return h;
+}
+
+function profileLine(p){
+  const bits=[];
+  if(p.year_built) bits.push('Built '+esc(p.year_built));
+  if(p.sqft) bits.push(Number(p.sqft)?Number(p.sqft).toLocaleString('en-US')+' sq ft':esc(p.sqft)+' sq ft');
+  if(p.stories) bits.push(esc(p.stories)+' stor'+(String(p.stories)==='1'?'y':'ies'));
+  if(p.construction) bits.push(esc(p.construction));
+  if(p.location) bits.push(esc(p.location));
+  return bits.join(' · ');
+}
+
+function viewAssets(){
+  const p = DATA.profile||{};
+  let list = (DATA.assets||[]).slice().sort((a,b)=>(a.kind||'').localeCompare(b.kind||'')||(a.type||'').localeCompare(b.type||'')||(a.name||'').localeCompare(b.name||''));
+  if(AFILTER!=='all') list = list.filter(a=>a.kind===AFILTER);
+  const q = ASSETQ.toLowerCase();
+  if(q) list = list.filter(a=>[a.name,a.type,a.brand,a.model,a.serial,a.notes,a.attrs].join(' ').toLowerCase().includes(q));
+  let h = '<div class="card" id="profCard" style="margin-top:10px"><div class="row"><div><div class="t">Home profile</div>'+
+    '<div class="meta">'+(profileLine(p)||'Tap to add year built, size, construction')+'</div></div><span class="ghost">Edit</span></div></div>'+
+    '<div class="chips">'+[['all','All'],['appliance','Appliances'],['system','Systems']].map(c=>
+      '<button class="chip'+(AFILTER===c[0]?' on':'')+'" data-af="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+
+    '<div style="margin:6px 0 4px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addAsset">+ Add item</button>'+
+      '<button class="btn sec" id="expRes">Export for research</button><button class="btn sec" id="impRes">Import research</button><button class="btn sec" id="impAst">Import assets</button></div>'+
+    '<input class="search" id="assetQ" placeholder="Search name, brand, model, serial…" value="'+esc(ASSETQ)+'">';
+  if(!list.length) return h+'<div class="empty">Add appliances (fridge, dishwasher…) and home systems (roof, HVAC, panel…). Photograph the data plate and Claude can read the model and serial.</div>';
+  let c='';
+  list.forEach(a=>{
+    const grp = a.kind==='system' ? 'Home systems' : 'Appliances';
+    if(grp!==c){ c=grp; h+='<h2>'+grp+'</h2>'; }
+    const ph = photosOf(a), age = ageOf(a);
+    let warr='';
+    if(isDate(a.warranty_end)){
+      const n=diffDays(today(),a.warranty_end);
+      warr = n<0 ? '<span class="due-bad">Warranty expired</span>' : '<span class="'+(n<=90?'due-warn':'due-ok')+'">Warranty to '+fmt(a.warranty_end)+'</span>';
+    }
+    const nTasks = activeTasks().filter(t=>t.asset_id===a.id).length;
+    const nSug = suggestedTasks().filter(t=>t.asset_id===a.id).length;
+    const life = lifeText(a);
+    h += '<div class="card asset" data-aedit="'+esc(a.id)+'">'+
+      (ph.length ? '<img class="thumb" data-img="'+esc(ph[0].thumb)+'" alt="">' : '<div class="thumb ph">'+(a.kind==='system'?'🏠':'🔌')+'</div>')+
+      '<div style="min-width:0"><div class="t">'+esc(a.name)+'</div>'+
+      '<div class="meta">'+esc(a.type||'')+(a.brand?' · '+esc(a.brand):'')+(a.model?' · '+esc(a.model):'')+'</div>'+
+      '<div class="meta">'+(a.installed?'Installed '+esc(a.installed)+(age!=null?' ('+age+' yr'+(age===1?'':'s')+')':''):'Install date unknown')+
+        (warr?' · '+warr:'')+(nTasks?' · '+nTasks+' task'+(nTasks===1?'':'s'):'')+(nSug?' · <b>'+nSug+' to review</b>':'')+'</div>'+
+      (life?'<div class="meta">'+life+'</div>':'')+'</div></div>';
+  });
+  return h;
+}
+
+// ====== EVENTS ======
+function bind(){
+  document.querySelectorAll('[data-done]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); openDone(b.dataset.done); });
+  document.querySelectorAll('[data-sacc]').forEach(b=>b.onclick=()=>setTaskStatus(b.dataset.sacc,'open','Added to your tickets ✓'));
+  document.querySelectorAll('[data-sdis]').forEach(b=>b.onclick=()=>setTaskStatus(b.dataset.sdis,'dismissed','Dismissed'));
+  document.querySelectorAll('[data-sedit]').forEach(b=>b.onclick=()=>openTask(b.dataset.sedit));
+  document.querySelectorAll('[data-jdis]').forEach(b=>b.onclick=()=>{ DISMISSED_JOBS[b.dataset.jdis]=1; render(); });
+  const aa=$('#accAll'); if(aa) aa.onclick=async()=>{ try{ setData(await api('acceptAll',{})); toast('All added ✓'); }catch(e){ toast('Error: '+friendly(e)); } };
+  const ri=$('#addIssue'); if(ri) ri.onclick=()=>openTask(null,'','issue');
+  document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>doUndo(b.dataset.undo));
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openTask(b.dataset.edit));
+  document.querySelectorAll('[data-aedit]').forEach(b=>b.onclick=()=>openAsset(b.dataset.aedit));
+  document.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{ AFILTER=b.dataset.af; render(); });
+  const a=$('#addTask'); if(a) a.onclick=()=>openTask();
+  const h=$('#addAsset'); if(h) h.onclick=()=>openAsset();
+  const pc=$('#profCard'); if(pc) pc.onclick=openProfile;
+  const ex=$('#expRes'); if(ex) ex.onclick=openExport;
+  const im=$('#impRes'); if(im) im.onclick=openImport;
+  const ia=$('#impAst'); if(ia) ia.onclick=openImportAssets;
+  const p=$('#addPast'); if(p) p.onclick=()=>openDone(null);
+  const lq=$('#logQ'); if(lq) lq.oninput=e=>{ LOGQ=e.target.value; keepFocus('#logQ'); };
+  const hq=$('#assetQ'); if(hq) hq.oninput=e=>{ ASSETQ=e.target.value; keepFocus('#assetQ'); };
+}
+function keepFocus(sel){ render(); const el=$(sel); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+
+// ====== MODALS ======
+function modal(html){
+  const root=$('#modalRoot');
+  root.innerHTML='<div class="modal-bg" id="mbg"><div class="modal">'+html+'</div></div>';
+  $('#mbg').addEventListener('click',e=>{ if(e.target.id==='mbg') closeModal(); });
+  hydrate();
+}
+function closeModal(){ $('#modalRoot').innerHTML=''; $('#lbRoot').innerHTML=''; cur=null; }
+async function run(btn, fn, busy){
+  const old=btn.textContent; btn.disabled=true; btn.textContent=busy||'Saving…';
+  try{ await fn(); } catch(e){ toast('Error: '+friendly(e)); }
+  finally{ btn.disabled=false; btn.textContent=old; }
+}
+
+function openDone(taskId){
+  const t = taskId ? DATA.tasks.find(x=>x.id===taskId) : null;
+  modal('<h3>'+(t?'Mark done':'Log an activity')+'</h3>'+
+    (t?'<div class="meta">'+esc(t.task)+'</div>':'<label>What was done?</label><input id="f_name" placeholder="e.g. Replaced kitchen faucet">')+
+    '<label>Date completed</label><input id="f_date" type="date" value="'+today()+'" max="'+today()+'">'+
+    '<label>Cost (optional)</label><input id="f_cost" type="number" inputmode="decimal" step="0.01" placeholder="0.00">'+
+    '<label>Notes (optional)</label><textarea id="f_notes" placeholder="Who did it, product used, anything to remember"></textarea>'+
+    '<div class="actions"><button class="btn sec" id="m_cancel">Cancel</button><button class="btn" id="m_save">Save</button></div>');
+  $('#m_cancel').onclick=closeModal;
+  $('#m_save').onclick=e=>run(e.target, async ()=>{
+    let id = taskId;
+    if(!t){
+      const name=$('#f_name').value.trim(); if(!name){ toast('Add a description'); return; }
+      const d1 = await api('saveTask',{task:{task:name,category:'One-off',every_days:3650,next_due:today(),notes:'',active:'yes'}});
+      id = d1.tasks.filter(x=>x.task===name && x.category==='One-off').pop().id;
+    }
+    const d = await api('complete',{task_id:id,date:$('#f_date').value,cost:$('#f_cost').value,notes:$('#f_notes').value});
+    if(!t){ setData(await api('deleteTask',{id})); } else setData(d);
+    closeModal(); toast('Logged ✓');
+  });
+}
+
+async function setTaskStatus(id,status,msg){
+  try{ setData(await api('setStatus',{id,status})); toast(msg); }catch(e){ toast('Error: '+friendly(e)); }
+}
+
+async function doUndo(id){
+  if(!confirm('Remove this entry from the log?')) return;
+  try{ setData(await api('undo',{log_id:id})); toast('Removed'); }catch(e){ toast('Error: '+friendly(e)); }
+}
+
+function openTask(id, presetAsset, newKind){
+  const t = id ? DATA.tasks.find(x=>x.id===id) :
+    {task:'',category:'',every_days:90,next_due:today(),notes:'',asset_id:presetAsset||'',kind:newKind||'recurring',status:'open'};
+  const issue = t.kind==='issue', isSug = t.status==='suggested';
+  const cats = ['HVAC','Safety','Plumbing','Appliances','Exterior','Interior','Electrical','Roof','Other'];
+  const opts = '<option value="">— none —</option>'+(DATA.assets||[]).map(a=>
+    '<option value="'+esc(a.id)+'"'+(a.id===t.asset_id?' selected':'')+'>'+esc(a.name)+'</option>').join('');
+  const url = safeUrl(t.source_url);
+  modal('<h3>'+(id?(issue?'Edit issue':'Edit task'):(issue?'Report an issue':'New task'))+'</h3>'+
+    (isSug?'<div class="banner">This is a suggestion. Saving it adds it to your tickets.</div>':'')+
+    (t.source_type&&t.source_type!=='you'?'<div class="meta">'+srcTag(t)+(url?' <a class="src" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">View source ↗</a>':'')+'</div>':'')+
+    (t.rationale?'<div class="meta" style="margin-top:6px">Why: '+esc(t.rationale)+'</div>':'')+
+    '<label>'+(issue?'What’s the problem?':'Task')+'</label><input id="f_task" value="'+esc(t.task)+'" placeholder="'+(issue?'e.g. Sprinkler valve ticking':'')+'">'+
+    '<label>Category</label><input id="f_cat" list="cats" value="'+esc(t.category)+'"><datalist id="cats">'+cats.map(c=>'<option value="'+c+'">').join('')+'</datalist>'+
+    '<label>Linked appliance / system</label><select id="f_asset">'+opts+'</select>'+
+    (issue?'<label>Target date</label><input id="f_next" type="date" value="'+esc(t.next_due)+'"><input id="f_every" type="hidden" value="">'
+         :'<div class="two"><div><label>Repeat every (days)</label><input id="f_every" type="number" inputmode="numeric" value="'+esc(t.every_days)+'"></div>'+
+          '<div><label>Next due</label><input id="f_next" type="date" value="'+esc(t.next_due)+'"></div></div>')+
+    (isSug?'':'<label>Status</label><select id="f_status"><option value="open"'+(t.status!=='in_progress'?' selected':'')+'>Open</option><option value="in_progress"'+(t.status==='in_progress'?' selected':'')+'>In progress</option></select>')+
+    '<label>Notes</label><textarea id="f_notes">'+esc(t.notes)+'</textarea>'+
+    '<div class="actions"><button class="btn sec" id="m_cancel">Cancel</button><button class="btn" id="m_save">'+(isSug?'Add to tickets':'Save')+'</button></div>'+
+    (id?'<div class="actions"><button class="btn bad" id="m_del">'+(isSug?'Dismiss suggestion':'Remove (keeps its history)')+'</button></div>':''));
+  $('#m_cancel').onclick=closeModal;
+  $('#m_save').onclick=e=>run(e.target, async ()=>{
+    const name=$('#f_task').value.trim(); if(!name){ toast('Add a description'); return; }
+    const st=$('#f_status');
+    const task = Object.assign({}, t, {task:name, category:$('#f_cat').value.trim()||'General', asset_id:$('#f_asset').value,
+      every_days:$('#f_every').value, next_due:$('#f_next').value, notes:$('#f_notes').value, active:'yes',
+      status: isSug ? 'open' : (st ? st.value : 'open')});
+    setData(await api('saveTask',{task})); closeModal(); toast('Saved ✓');
+  });
+  const del=$('#m_del'); if(del) del.onclick=e=>{
+    if(isSug){ run(e.target, async ()=>{ setData(await api('setStatus',{id,status:'dismissed'})); closeModal(); toast('Dismissed'); }); return; }
+    if(!confirm('Remove this from your list? Its log history stays.')) return;
+    run(e.target, async ()=>{ setData(await api('deleteTask',{id})); closeModal(); }); };
+}
+
+// ---- Home profile ----
+function openProfile(){
+  const p = DATA.profile||{};
+  modal('<h3>Home profile</h3><div class="meta">Basics insurers ask about. Add systems like roof and panel as items.</div>'+
+    '<div class="two"><div><label>Year built</label><input id="p_year" type="number" inputmode="numeric" value="'+esc(p.year_built)+'"></div>'+
+    '<div><label>Square feet</label><input id="p_sqft" type="number" inputmode="numeric" value="'+esc(p.sqft)+'"></div></div>'+
+    '<div class="two"><div><label>Stories</label><input id="p_stories" type="number" inputmode="numeric" value="'+esc(p.stories)+'"></div>'+
+    '<div><label>Construction</label><input id="p_cons" placeholder="e.g. Wood frame, stucco" value="'+esc(p.construction)+'"></div></div>'+
+    '<label>Location (city, state)</label><input id="p_loc" placeholder="e.g. Hermosa Beach, CA" value="'+esc(p.location)+'">'+
+    '<div class="meta">Used so maintenance suggestions can account for climate (e.g. coastal salt air).</div>'+
+    '<label>Notes</label><textarea id="p_notes">'+esc(p.notes)+'</textarea>'+
+    '<div class="actions"><button class="btn sec" id="m_cancel">Cancel</button><button class="btn" id="m_save">Save</button></div>');
+  $('#m_cancel').onclick=closeModal;
+  $('#m_save').onclick=e=>run(e.target, async ()=>{
+    setData(await api('saveProfile',{profile:{year_built:$('#p_year').value, sqft:$('#p_sqft').value,
+      stories:$('#p_stories').value, construction:$('#p_cons').value.trim(), location:$('#p_loc').value.trim(), notes:$('#p_notes').value}}));
+    closeModal(); toast('Saved ✓');
+  });
+}
+
+// ---- Research in a Claude chat: export assets, import the results ----
+const PLAN_SHAPE = '{"plans":[{"asset_id":"<copy from the item>","manual_url":null,"manual_matches_model":true,'+
+  '"useful_life":{"low_years":10,"high_years":15,"basis":"one short sentence"},'+
+  '"suggestions":[{"task":"","category":"","every_days":365,"first_due_in_days":30,"rationale":"one sentence (cite manual page if known)",'+
+  '"source_type":"manufacturer_manual|manufacturer_site|industry_guidance|general_knowledge","source_url":null,'+
+  '"confidence":"high|medium|low","who":"diy|pro"}]}]}';
+
+function buildExport(){
+  const p=DATA.profile||{};
+  const home=[p.year_built&&'built '+p.year_built, p.sqft&&p.sqft+' sq ft', p.stories&&p.stories+' stories', p.construction, p.location].filter(Boolean).join(', ')||'not provided';
+  const items=(DATA.assets||[]).map(a=>{
+    const y=parseInt(String(a.installed||'').slice(0,4),10);
+    const at=attrsOf(a); const det={}; Object.keys(at).forEach(k=>{ if(at[k]!==''&&at[k]!=null) det[k]=at[k]; });
+    return {asset_id:a.id, name:a.name, kind:a.kind, type:a.type, brand:a.brand||null, model:a.model||null,
+      install_year:y>1900?y:null, details:det, notes:a.notes||null,
+      existing_tasks:(DATA.tasks||[]).filter(t=>t.asset_id===a.id).map(t=>t.task)};
+  });
+  return 'I’m building a home maintenance plan. For EACH item below, research its maintenance schedule: find the manufacturer’s owner’s/care manual for the exact brand and model and read it. '+
+    'If you can’t find it or can’t match the model, use reputable best-practice sources and say so. Use primary sources, only cite URLs you actually opened, and mark anything uncertain as low confidence. '+
+    'Account for the home’s location and each item’s age. Don’t repeat existing_tasks. Useful life is a typical range, not a prediction.\n\n'+
+    'HOME: '+home+'\n\nITEMS (JSON):\n'+JSON.stringify(items,null,1)+'\n\n'+
+    'First, briefly tell me per item whether you found the manual and whether the model matched. Then give ONE JSON object in a code block, in exactly this shape, so I can paste it into my app:\n'+PLAN_SHAPE;
+}
+
+function openExport(){
+  if(!(DATA.assets||[]).length){ toast('Add some assets first'); return; }
+  const txt=buildExport();
+  modal('<h3>Export for research</h3><div class="meta">Copy this and paste it into a Claude chat. It includes instructions and the reply format. Serial numbers and photos are not included.</div>'+
+    '<textarea id="x_txt" readonly style="min-height:240px;font-size:14px;margin-top:10px">'+esc(txt)+'</textarea>'+
+    '<div class="actions"><button class="btn sec" id="m_cancel">Close</button><button class="btn" id="x_copy">Copy</button></div>');
+  $('#m_cancel').onclick=closeModal;
+  $('#x_copy').onclick=async()=>{
+    const ta=$('#x_txt');
+    try{ await navigator.clipboard.writeText(txt); toast('Copied ✓'); }
+    catch(e){ ta.focus(); ta.select(); try{ document.execCommand('copy'); toast('Copied ✓'); }catch(e2){ toast('Select the text and copy it manually'); } }
+  };
+}
+
+function openImport(){
+  modal('<h3>Import research</h3><div class="meta">Paste the JSON block from the Claude chat (the whole reply is fine). Results appear on the Due tab as suggestions you can accept or dismiss.</div>'+
+    '<textarea id="i_txt" style="min-height:220px;font-size:14px;margin-top:10px" placeholder="{&quot;plans&quot;:[…]}"></textarea>'+
+    '<div class="actions"><button class="btn sec" id="m_cancel">Cancel</button><button class="btn" id="i_go">Import</button></div>');
+  $('#m_cancel').onclick=closeModal;
+  $('#i_go').onclick=e=>run(e.target, async ()=>{
+    const txt=$('#i_txt').value.trim(); if(!txt){ toast('Paste the JSON first'); return; }
+    const d=await api('importPlan',{plan:txt}); setData(d);
+    const r=d.imported||{added:0,assets:0,unmatched:[]};
+    closeModal(); VIEW='due'; render(); window.scrollTo(0,0);
+    toast(r.added+' suggestion'+(r.added===1?'':'s')+' added for '+r.assets+' item'+(r.assets===1?'':'s')+
+      (r.unmatched.length?' · '+r.unmatched.length+' not matched':'')+(r.added===0&&r.assets?' (already imported?)':''));
+  }, 'Importing…');
+}
+
+function assetPrompt(){
+  const ap=APPLIANCE_TYPES.join(', ');
+  const sy=Object.keys(SYSTEM_TYPES).map(t=>t+(SYSTEM_TYPES[t].length?' ('+SYSTEM_TYPES[t].map(f=>f.k+(f.o?'='+f.o.join('|'):'')).join('; ')+')':'')).join('\n- ');
+  return 'I will upload photos of data plates/labels for items in my home. Read each photo and return ONE JSON block, nothing invented:\n'+
+  '{"assets":[{"kind":"appliance|system","type":"<type>","name":"<short name, e.g. Kitchen dishwasher>","brand":"","model":"","serial":"","mfg":"YYYY-MM or YYYY-MM-DD if shown on label","installed":"","warranty_end":"","notes":"anything useful, e.g. location","attrs":{}}]}\n'+
+  'Rules: leave a field "" if you cannot read it; never guess a model or serial; flag any characters you are unsure of in notes. Group photos of the same item into one entry.\n'+
+  'Appliance types: '+ap+'.\nSystem types and attrs keys:\n- '+sy;
+}
+function openImportAssets(){
+  modal('<h3>Import assets</h3><div class="meta">Upload label photos in a Claude chat, ask it to read them (tap Copy instructions first for the exact format), then paste the JSON it returns here. Existing items with the same brand/model/serial are skipped. Photos do not transfer; add them to each item afterwards if you want them.</div>'+
+    '<div style="margin:8px 0"><button class="btn sec" id="a_copy">Copy instructions</button></div>'+
+    '<textarea id="a_txt" style="min-height:200px;font-size:14px" placeholder="{&quot;assets&quot;:[…]}"></textarea>'+
+    '<div class="actions"><button class="btn sec" id="m_cancel">Cancel</button><button class="btn" id="a_go">Import</button></div>');
+  $('#m_cancel').onclick=closeModal;
+  $('#a_copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(assetPrompt()); toast('Instructions copied'); }catch(e){ $('#a_txt').value=assetPrompt(); toast('Select and copy the text'); } };
+  $('#a_go').onclick=e=>run(e.target, async ()=>{
+    const txt=$('#a_txt').value.trim(); if(!txt){ toast('Paste the JSON first'); return; }
+    const d=await api('importAssets',{assets:txt}); setData(d);
+    const r=d.imported_assets||{added:0,skipped:[],rejected:[]};
+    closeModal(); VIEW='assets'; render(); window.scrollTo(0,0);
+    toast(r.added+' item'+(r.added===1?'':'s')+' added'+(r.skipped.length?' · '+r.skipped.length+' duplicate'+(r.skipped.length===1?'':'s')+' skipped':'')+(r.rejected.length?' · '+r.rejected.length+' rejected':''));
+  }, 'Importing…');
+}
+
+// ---- Assets ----
+function fieldHtml(f, v){
+  const val = v==null ? '' : v;
+  let inp;
+  if(f.t==='select') inp='<select data-attr="'+f.k+'"><option value=""></option>'+f.o.map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+  else inp='<input data-attr="'+f.k+'" type="'+(f.t==='number'?'number':f.t==='date'?'date':'text')+'"'+(f.t==='number'?' inputmode="decimal"':'')+' value="'+esc(val)+'">';
+  return '<label>'+esc(f.l)+'</label>'+inp;
+}
+function attrBoxHtml(kind,type,attrs){
+  const fs=fieldsFor(kind,type);
+  return fs.map(f=>fieldHtml(f,attrs[f.k])).join('');
+}
+function typeOptionsHtml(kind){ return typesFor(kind).map(t=>'<option value="'+esc(t)+'">').join(''); }
+
+function readForm(){
+  const g=id=>{ const e=$('#'+id); return e ? e.value.trim() : ''; };
+  const attrs={}; document.querySelectorAll('[data-attr]').forEach(e=>{ attrs[e.dataset.attr]=e.value.trim(); });
+  return Object.assign({}, cur, {kind:$('#a_kind').value, type:g('a_type'), name:g('a_name'), brand:g('a_brand'), model:g('a_model'),
+    serial:g('a_serial'), mfg:g('a_mfg'), installed:g('a_inst'), warranty_end:$('#a_warr').value, notes:$('#a_notes').value,
+    manual_url:g('a_manual'), attrs});
+}
+
+// "Maintenance plan" block inside the asset modal: life estimate, suggest button, linked + suggested tickets
+function planHtml(){
+  if(!cur) return '';
+  const a=(cur.id && assetById(cur.id))||cur;
+  const linked=cur.id ? activeTasks().filter(t=>t.asset_id===cur.id) : [];
+  const sug=cur.id ? suggestedTasks().filter(t=>t.asset_id===cur.id) : [];
+  const running=cur.id && runningJobs().some(j=>j.asset_id===cur.id);
+  const failed=cur.id ? failedJobs().filter(j=>j.asset_id===cur.id) : [];
+  const life=lifeText(a);
+  let h='';
+  if(life) h+='<div class="meta">'+life+'</div>';
+  if(running) h+='<div class="banner">⏳ Searching for the manual and best practices… a few minutes. You can close this; suggestions will appear on the Due tab.</div>';
+  failed.forEach(j=>{ h+='<div class="banner err">Last lookup failed: '+esc(friendly({message:j.error}))+'</div>'; });
+  h+='<div class="meta" style="margin-top:8px">Uses Anthropic API credits. To research for free in a Claude chat instead, use <b>Export for research</b> on the Assets tab.</div>';
+  h+='<div class="btns"><button class="btn sec sm" id="a_suggest"'+(running?' disabled':'')+'>💡 '+(running?'Looking up…':(linked.length||sug.length?'Suggest more maintenance':'Suggest maintenance'))+'</button></div>';
+  if(sug.length) h+='<div class="note" style="margin-top:10px"><b>'+sug.length+' suggestion'+(sug.length===1?'':'s')+' waiting for your review.</b> <button class="ghost" id="a_review">Review on Due tab</button></div>';
+  if(linked.length) h+='<h2>Tickets for this item</h2>'+linked.map(t=>{ const di=dueInfo(t); return '<div class="meta"><b>'+esc(t.task)+'</b> · <span class="'+di.cls+'">'+di.txt+'</span>'+(t.status==='in_progress'?' · in progress':'')+'</div>'; }).join('');
+  h+='<div style="margin-top:8px"><button class="ghost" id="a_addtask">+ Add a task or issue for this item</button></div>';
+  return h;
+}
+function bindPlan(){
+  const sg=$('#a_suggest'); if(sg) sg.onclick=e=>run(e.target, async ()=>{
+    await ensureSaved();
+    setData(await api('suggestStart',{asset_id:cur.id}));
+    toast('Lookup started — this takes a few minutes');
+  }, 'Starting…');
+  const rv=$('#a_review'); if(rv) rv.onclick=()=>{ closeModal(); VIEW='due'; render(); window.scrollTo(0,0); };
+  const at=$('#a_addtask'); if(at) at.onclick=()=>{ const aid=cur.id; closeModal(); openTask(null,aid); };
+}
+function refreshPlan(){ const b=$('#planBox'); if(b && cur){ b.innerHTML=planHtml(); bindPlan(); } }
+
+function photosHtml(){
+  const a = cur.id && assetById(cur.id);
+  const ph = a ? photosOf(a) : [];
+  return (ph.length ? '<div class="grid">'+ph.map(p=>'<div class="cell" data-photo="'+esc(p.id)+'"><img data-img="'+esc(p.thumb)+'" alt=""><span class="lab">'+esc(p.label)+'</span></div>').join('')+'</div>'
+    : '<div class="meta">No photos yet. Start with the data plate (the label with model &amp; serial).</div>');
+}
+
+function openAsset(id){
+  const a = id ? assetById(id) : null;
+  cur = a ? Object.assign({}, a, {attrs:attrsOf(a)}) : {id:'',kind:'appliance',type:'',name:'',brand:'',model:'',serial:'',mfg:'',installed:'',warranty_end:'',attrs:{},notes:''};
+  modal('<h3>'+(id?'Edit item':'New item')+'</h3>'+
+    '<div class="two"><div><label>Kind</label><select id="a_kind"><option value="appliance"'+(cur.kind==='appliance'?' selected':'')+'>Appliance</option><option value="system"'+(cur.kind==='system'?' selected':'')+'>Home system</option></select></div>'+
+    '<div><label>Type</label><input id="a_type" list="a_types" value="'+esc(cur.type)+'"><datalist id="a_types">'+typeOptionsHtml(cur.kind)+'</datalist></div></div>'+
+    '<label>Name</label><input id="a_name" value="'+esc(cur.name)+'" placeholder="e.g. Kitchen refrigerator, Main roof">'+
+    '<div id="a_banner"></div>'+
+    '<div class="two"><div><label>Brand</label><input id="a_brand" value="'+esc(cur.brand)+'"></div><div><label>Model</label><input id="a_model" value="'+esc(cur.model)+'" autocapitalize="characters"></div></div>'+
+    '<div class="two"><div><label>Serial</label><input id="a_serial" value="'+esc(cur.serial)+'" autocapitalize="characters"></div><div><label>Manufactured (from label)</label><input id="a_mfg" value="'+esc(cur.mfg)+'"></div></div>'+
+    '<div class="two"><div><label>Installed (year or date)</label><input id="a_inst" value="'+esc(cur.installed)+'" placeholder="2018"></div><div><label>Warranty ends</label><input id="a_warr" type="date" value="'+esc(cur.warranty_end)+'"></div></div>'+
+    '<div id="attrBox">'+attrBoxHtml(cur.kind,cur.type,cur.attrs)+'</div>'+
+    '<label>Notes</label><textarea id="a_notes">'+esc(cur.notes)+'</textarea>'+
+    '<label>Photos</label><div id="photoBox">'+photosHtml()+'</div>'+
+    '<div class="row" style="margin-top:10px;align-items:center"><select id="p_label" style="width:46%"><option>Data plate</option><option>Unit</option><option>Manual / receipt</option><option>Other</option></select>'+
+    '<label class="btn sec sm" for="p_file" id="p_btn">📷 Add photo</label><input id="p_file" type="file" accept="image/*" hidden></div>'+
+    '<label>Manual (link)</label><input id="a_manual" type="url" placeholder="https://… (filled in if Claude finds it)" value="'+esc(cur.manual_url||'')+'">'+
+    '<h2>Maintenance plan</h2><div id="planBox"></div>'+
+    '<div class="actions"><button class="btn sec" id="m_cancel">Cancel</button><button class="btn" id="m_save">Save</button></div>'+
+    (id?'<div class="actions"><button class="btn bad" id="m_del">Delete item &amp; photos</button></div>':''));
+
+  $('#m_cancel').onclick=closeModal;
+  $('#a_kind').onchange=()=>{ cur=readForm(); cur.type=''; $('#a_type').value=''; $('#a_types').innerHTML=typeOptionsHtml(cur.kind); $('#attrBox').innerHTML=''; };
+  $('#a_type').onchange=()=>{ const keep=readForm(); cur=keep; $('#attrBox').innerHTML=attrBoxHtml(cur.kind,cur.type,cur.attrs); };
+  $('#m_save').onclick=e=>run(e.target, async ()=>{
+    const a2=readForm(); if(!a2.name){ toast('Give it a name'); return; }
+    setData(await api('saveAsset',{asset:a2})); closeModal(); toast('Saved ✓');
+  });
+  $('#p_file').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) addPhoto(f); };
+  $('#photoBox').onclick=e=>{ const c=e.target.closest('[data-photo]'); if(c) openPhoto(c.dataset.photo); };
+  refreshPlan();
+  const del=$('#m_del'); if(del) del.onclick=e=>{ if(!confirm('Delete this item and its photos? Linked tasks stay but are unlinked.')) return;
+    run(e.target, async ()=>{ setData(await api('deleteAsset',{id:cur.id})); closeModal(); }, 'Deleting…'); };
+}
+
+async function ensureSaved(){
+  const a=readForm();
+  if(!a.name){ a.name=a.type||'New item'; $('#a_name').value=a.name; }
+  const d=await api('saveAsset',{asset:a});
+  cur.id=d.saved_id; setData(d);
+  return d.saved_id;
+}
+
+async function addPhoto(file){
+  const btn=$('#p_btn'); const old=btn.textContent; btn.textContent='Uploading…';
+  try{
+    const id=await ensureSaved();
+    const [fullB, thumbB]=await Promise.all([shrink(file,1600,0.8), shrink(file,300,0.7)]);
+    const [fb,tb]=await Promise.all([blobB64(fullB), blobB64(thumbB)]);
+    const d=await api('uploadPhoto',{asset_id:id, full:fb, thumb:tb, label:$('#p_label').value});
+    IMG[d.photo.thumb]='data:image/jpeg;base64,'+tb;
+    setData(d);
+    $('#photoBox').innerHTML=photosHtml(); hydrate();
+    toast('Photo saved ✓ — tap it to read the label');
+  }catch(e){ toast('Photo failed: '+friendly(e)); }
+  finally{ btn.textContent=old; }
+}
+
+async function openPhoto(photoId){
+  const a=assetById(cur.id); const p=a && photosOf(a).find(x=>x.id===photoId); if(!p) return;
+  $('#lbRoot').innerHTML='<div class="lb" id="lb"><img id="lbImg" alt=""><div class="msg" id="lbMsg">Loading…</div>'+
+    '<div class="actions"><button class="btn" id="lb_read">Read label</button><button class="btn sec" id="lb_close">Close</button></div>'+
+    '<div class="actions"><button class="btn bad" id="lb_del">Delete photo</button></div></div>';
+  $('#lb_close').onclick=()=>{ $('#lbRoot').innerHTML=''; };
+  $('#lb_del').onclick=async e=>{ if(!confirm('Delete this photo?')) return;
+    run(e.target, async ()=>{ setData(await api('deletePhoto',{asset_id:cur.id,photo_id:photoId})); $('#lbRoot').innerHTML=''; $('#photoBox').innerHTML=photosHtml(); hydrate(); }, 'Deleting…'); };
+  $('#lb_read').onclick=e=>run(e.target, async ()=>{
+    const x=await api('extractPlate',{file_id:photoId}); $('#lbRoot').innerHTML=''; applyExtract(x);
+  }, 'Reading…');
+  try{
+    const got=await api('getImages',{ids:[photoId]});
+    if(got[photoId]){ $('#lbImg').src=got[photoId]; $('#lbMsg').textContent=p.label||''; } else $('#lbMsg').textContent='Could not load image';
+  }catch(e){ $('#lbMsg').textContent='Could not load image: '+friendly(e); }
+}
+
+function applyExtract(x){
+  const set=(id,v)=>{ if(v) $(id).value=v; };
+  set('#a_brand',x.brand); set('#a_model',x.model); set('#a_serial',x.serial); set('#a_mfg',x.manufacture_date);
+  if(!$('#a_name').value.trim()) $('#a_name').value=[x.brand,$('#a_type').value].filter(Boolean).join(' ');
+  if(x.specs && $('#a_notes').value.indexOf(x.specs)<0) $('#a_notes').value=($('#a_notes').value?$('#a_notes').value+'\n':'')+'Specs: '+x.specs;
+  const unc=(x.uncertain||[]);
+  $('#a_banner').innerHTML='<div class="note"><b>Read from the label — please check before saving.</b>'+
+    (unc.length?'<br>Double-check: '+esc(unc.join(', '))+' (look-alike characters such as 0/O, 1/I, 8/B).':'')+
+    (!x.model && !x.serial ? '<br>No model or serial found in that photo.' : '')+'</div>';
+}
+
+// ====== BOOT ======
+(async function(){
+  try{ const c=localStorage.getItem('hm_cache'); if(c){ DATA=Object.assign({tasks:[],log:[],assets:[],profile:{}}, JSON.parse(c)); } }catch(e){}
+  render();
+  if(!getPin()){ showLock(''); return; }
+  try{ setData(await api('load')); }
+  catch(e){ if(e.message!=='bad_pin') $('#sub').textContent='Offline or error — showing last saved data ('+e.message+')'; }
+})();
+</script>
+</body>
+</html>
