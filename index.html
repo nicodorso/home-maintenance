@@ -9,72 +9,93 @@
 <title>Home Maintenance</title>
 <style>
   :root{
-    --ink:#14181f; --muted:#5a6270; --bg:#f4f5f7; --card:#fff; --line:#dfe2e8;
-    --accent:#1d5fd1; --ok:#17794a; --warn:#b45309; --bad:#b42318;
+    --ink:#0f1722; --muted:#667085; --bg:#f7f8fa; --card:#ffffff; --line:#e4e7ec; --line2:#d0d5dd;
+    --accent:#2556d9; --accent-ink:#ffffff; --accent-soft:#eef2fd; --accent-line:#c8d5f7;
+    --ok:#157347; --ok-soft:#e9f6ef; --warn:#a15c07; --warn-soft:#fff6e5; --warn-line:#f0d9a6;
+    --bad:#b42318; --bad-soft:#fdeceb; --bad-line:#f3c1bc; --fill:#eef0f4; --overlay:rgba(15,23,34,.4);
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ink:#eceff4; --muted:#98a2b3; --bg:#0d1117; --card:#161b22; --line:#262d38; --line2:#343c49;
+      --accent:#6b93f5; --accent-ink:#0b1020; --accent-soft:#18213a; --accent-line:#2b3a63;
+      --ok:#4cc38a; --ok-soft:#12261c; --warn:#e0a040; --warn-soft:#2a2112; --warn-line:#4d3b18;
+      --bad:#f5877f; --bad-soft:#2d1716; --bad-line:#5a2723; --fill:#212833; --overlay:rgba(0,0,0,.6);
+    }
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--ink);
-    font:18px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif;
-    -webkit-text-size-adjust:100%}
-  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px}
-  h1{font-size:26px;margin:0}
-  .sub{color:var(--muted);font-size:15px}
-  main{padding:4px 16px 110px;max-width:720px;margin:0 auto}
-  nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);
-    padding-bottom:env(safe-area-inset-bottom);z-index:6}
-  nav button{flex:1;border:0;background:none;padding:12px 4px 10px;font-size:14px;color:var(--muted);font-weight:600}
-  nav button .ic{display:block;font-size:22px;line-height:1.1}
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",Helvetica,Arial,sans-serif;
+    letter-spacing:-.006em;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+  header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+    padding:calc(env(safe-area-inset-top) + 12px) 20px 10px}
+  h1{font-size:28px;font-weight:700;letter-spacing:-.025em;margin:0}
+  .sub{color:var(--muted);font-size:14px;margin-top:1px}
+  main{padding:6px 16px 112px;max-width:720px;margin:0 auto}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;
+    background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+  nav button{flex:1;border:0;background:none;padding:10px 4px 8px;font:inherit;font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.01em}
+  nav button .ic{display:flex;justify-content:center;margin-bottom:3px}
+  nav button .ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   nav button.on{color:var(--accent)}
-  .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;line-height:20px;margin-left:4px;vertical-align:middle}
-  h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-  .row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-  .t{font-weight:650;font-size:18px}
-  .meta{color:var(--muted);font-size:15px;margin-top:2px}
-  .due-bad{color:var(--bad);font-weight:650}
-  .due-warn{color:var(--warn);font-weight:650}
-  .due-ok{color:var(--ok);font-weight:650}
-  .tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:1px 8px;color:var(--muted);margin-right:6px}
-  button.btn,label.btn{display:inline-block;border:0;border-radius:10px;padding:10px 16px;font-size:16px;font-weight:650;background:var(--accent);color:#fff;text-align:center}
-  button.btn.sec,label.btn.sec{background:#e8ebf1;color:var(--ink)}
-  button.btn.bad{background:#fde8e6;color:var(--bad)}
-  .btn.sm{padding:8px 12px;font-size:15px}
-  button:disabled{opacity:.6}
-  .ghost{background:none;border:0;color:var(--accent);font-size:16px;font-weight:600;padding:6px 0}
-  input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #c5cad3;border-radius:10px;background:#fff;color:var(--ink)}
+  .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;margin-left:4px;vertical-align:middle}
+  h2{font-size:13px;font-weight:600;color:var(--muted);margin:26px 2px 8px;letter-spacing:.01em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px;transition:border-color .15s}
+  .card:active{border-color:var(--line2)}
+  .row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+  .t{font-weight:600;font-size:16px;letter-spacing:-.012em}
+  .meta{color:var(--muted);font-size:14px;margin-top:2px}
+  .due-bad{color:var(--bad);font-weight:600}
+  .due-warn{color:var(--warn);font-weight:600}
+  .due-ok{color:var(--ok);font-weight:600}
+  .tag{display:inline-block;font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted);margin:4px 6px 0 0}
+  button.btn,label.btn{display:inline-block;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-size:15px;font-weight:600;background:var(--accent);color:var(--accent-ink);text-align:center;letter-spacing:-.006em}
+  button.btn.sec,label.btn.sec{background:var(--fill);color:var(--ink)}
+  button.btn.bad{background:var(--bad-soft);color:var(--bad)}
+  .btn.sm{padding:7px 12px;font-size:14px}
+  button:disabled{opacity:.5}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+  .ghost{background:none;border:0;color:var(--accent);font:inherit;font-size:15px;font-weight:600;padding:6px 0}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink)}
+  input::placeholder,textarea::placeholder{color:var(--muted);opacity:.7}
   textarea{min-height:84px}
-  label{display:block;font-size:14px;color:var(--muted);font-weight:600;margin:12px 0 4px}
+  label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin:14px 0 5px}
   label.btn{margin:0}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .search{margin:10px 0 4px}
-  .stat{display:flex;gap:10px;margin:8px 0 2px}
-  .stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-  .stat b{display:block;font-size:22px}
-  .stat span{font-size:13px;color:var(--muted)}
-  .empty{color:var(--muted);text-align:center;padding:30px 10px}
-  .chips{display:flex;gap:8px;margin:10px 0}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 14px;font-size:15px;font-weight:600;color:var(--muted)}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .stat{display:flex;gap:8px;margin:8px 0 2px}
+  .stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .stat b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:36px 14px;font-size:15px}
+  .chips{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+  .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
   .asset{display:flex;gap:12px;align-items:center}
-  .thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#e8ebf1;flex:none}
-  .thumb.ph{display:flex;align-items:center;justify-content:center;font-size:26px}
+  .thumb{width:56px;height:56px;border-radius:9px;object-fit:cover;background:var(--fill);flex:none}
+  .thumb.ph{display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .thumb.ph svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
   .grid .cell{position:relative}
-  .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#e8ebf1;display:block}
-  .grid .lab{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px}
-  .tag.src{background:#eef3fd;border-color:#c9d8f6;color:#1d4aa3}
-  .tag.low{background:#fff7e6;border-color:#f1d28a;color:var(--warn)}
-  .tag.prog{background:#e8f6ee;border-color:#b9e0c9;color:var(--ok)}
-  .card.sug{border-color:#c9d8f6;background:#fbfcff}
-  .banner{background:#eef3fd;border:1px solid #c9d8f6;border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0}
-  .banner.err{background:#fde8e6;border-color:#f3b8b3;color:var(--bad)}
+  .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:var(--fill);display:block}
+  .grid .lab{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 6px;border-radius:5px}
+  .tag.src{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+  .tag.low{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn)}
+  .tag.prog{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+  .card.sug{border-color:var(--accent-line);background:var(--accent-soft)}
+  .banner{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+  .banner.err{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
   .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  a.src{color:var(--accent);font-size:14px;font-weight:600}
-  .note{background:#fff7e6;border:1px solid #f1d28a;border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
-  .modal-bg{position:fixed;inset:0;background:rgba(10,14,20,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-  .modal{background:#fff;width:100%;max-width:720px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;
-    padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
-  .modal h3{margin:0 0 4px;font-size:21px}
+  a.src{color:var(--accent);font-size:13px;font-weight:600;text-decoration:none}
+  .note{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+  .modal-bg{position:fixed;inset:0;background:var(--overlay);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .modal{background:var(--card);width:100%;max-width:720px;max-height:94vh;overflow:auto;border-radius:16px 16px 0 0;
+    padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);animation:up .22s ease-out}
+  @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){.modal{animation:none}.card{transition:none}}
+  .modal h3{margin:0 0 4px;font-size:20px;font-weight:700;letter-spacing:-.02em}
   .actions{display:flex;gap:10px;margin-top:18px}
   .actions .btn{flex:1}
   .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
@@ -83,8 +104,8 @@
   .lb .msg{color:#fff;margin:10px}
   .lock{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
   .lock .box{width:100%;max-width:340px}
-  .err{color:var(--bad);font-size:15px;margin-top:8px;min-height:20px}
-  .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#14181f;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:40;max-width:90%}
+  .err{color:var(--bad);font-size:14px;margin-top:8px;min-height:20px}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:500;z-index:40;max-width:90%}
 </style>
 </head>
 <body>
@@ -106,10 +127,10 @@
 <main id="main"></main>
 
 <nav id="nav">
-  <button data-v="due"><span class="ic">⏰</span>Due<span id="dueBadge"></span></button>
-  <button data-v="done"><span class="ic">✅</span>Done</button>
-  <button data-v="tasks"><span class="ic">🔧</span>Tasks</button>
-  <button data-v="assets"><span class="ic">🏠</span>Assets</button>
+  <button data-v="due"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg></span>Due<span id="dueBadge"></span></button>
+  <button data-v="done"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg></span>Done</button>
+  <button data-v="tasks"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/></svg></span>Tasks</button>
+  <button data-v="assets"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span>Assets</button>
 </nav>
 
 <div id="modalRoot"></div>
@@ -185,7 +206,7 @@ async function api(action, payload){
   }
   return j.data;
 }
-const SRC_LABEL = {manufacturer_manual:'📘 Manufacturer manual', manufacturer_site:'🏭 Manufacturer site', industry_guidance:'📑 Best-practice guidance', general_knowledge:'💭 General knowledge'};
+const SRC_LABEL = {manufacturer_manual:'Manufacturer manual', manufacturer_site:'Manufacturer site', industry_guidance:'Best-practice guidance', general_knowledge:'General knowledge'};
 function safeUrl(u){ return /^https?:\/\//i.test(u||'') ? u : ''; }
 function friendly(e){
   const m=e.message||String(e);
@@ -284,7 +305,7 @@ const DISMISSED_JOBS = {};
 function srcTag(t){
   let h='';
   if(t.source_type && SRC_LABEL[t.source_type]) h+='<span class="tag src">'+SRC_LABEL[t.source_type]+'</span>';
-  if(t.confidence==='low') h+='<span class="tag low">⚠ low confidence</span>';
+  if(t.confidence==='low') h+='<span class="tag low">Low confidence</span>';
   return h;
 }
 function lifeOf(a){ return jparse(a.life,null); }
@@ -319,7 +340,7 @@ function render(){
   bind(); hydrate();
 }
 
-function assetTag(t){ const a=t.asset_id && assetById(t.asset_id); return a ? '<span class="tag">🔗 '+esc(a.name)+'</span>' : ''; }
+function assetTag(t){ const a=t.asset_id && assetById(t.asset_id); return a ? '<span class="tag">'+esc(a.name)+'</span>' : ''; }
 
 function taskCard(t){
   const di = dueInfo(t);
@@ -360,7 +381,7 @@ function viewDue(){
   const over = ts.filter(x=>x.n<0), soon = ts.filter(x=>x.n>=0&&x.n<=30), later = ts.filter(x=>x.n>30);
   const sug = suggestedTasks();
   let h = jobBanners();
-  if(sug.length) h += '<h2>💡 Suggested ('+sug.length+')</h2><div class="meta" style="margin-bottom:8px">Review these before they become tickets. Source and confidence are shown on each; verify anything marked low confidence.</div>'+
+  if(sug.length) h += '<h2>Suggested ('+sug.length+')</h2><div class="meta" style="margin-bottom:8px">Review these before they become tickets. Source and confidence are shown on each; verify anything marked low confidence.</div>'+
     sug.map(sugCard).join('')+'<div style="margin:4px 0 8px"><button class="ghost" id="accAll">Accept all '+sug.length+'</button></div>';
   if(over.length) h += '<h2>Overdue ('+over.length+')</h2>'+over.map(x=>taskCard(x.t)).join('');
   if(soon.length) h += '<h2>Next 30 days</h2>'+soon.map(x=>taskCard(x.t)).join('');
@@ -447,7 +468,7 @@ function viewAssets(){
     const nSug = suggestedTasks().filter(t=>t.asset_id===a.id).length;
     const life = lifeText(a);
     h += '<div class="card asset" data-aedit="'+esc(a.id)+'">'+
-      (ph.length ? '<img class="thumb" data-img="'+esc(ph[0].thumb)+'" alt="">' : '<div class="thumb ph">'+(a.kind==='system'?'🏠':'🔌')+'</div>')+
+      (ph.length ? '<img class="thumb" data-img="'+esc(ph[0].thumb)+'" alt="">' : '<div class="thumb ph">'+(a.kind==='system'?'<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>':'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9h14M9 6h.01"/></svg>')+'</div>')+
       '<div style="min-width:0"><div class="t">'+esc(a.name)+'</div>'+
       '<div class="meta">'+esc(a.type||'')+(a.brand?' · '+esc(a.brand):'')+(a.model?' · '+esc(a.model):'')+'</div>'+
       '<div class="meta">'+(a.installed?'Installed '+esc(a.installed)+(age!=null?' ('+age+' yr'+(age===1?'':'s')+')':''):'Install date unknown')+
@@ -460,11 +481,11 @@ function viewAssets(){
 // ====== EVENTS ======
 function bind(){
   document.querySelectorAll('[data-done]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); openDone(b.dataset.done); });
-  document.querySelectorAll('[data-sacc]').forEach(b=>b.onclick=()=>setTaskStatus(b.dataset.sacc,'open','Added to your tickets ✓'));
+  document.querySelectorAll('[data-sacc]').forEach(b=>b.onclick=()=>setTaskStatus(b.dataset.sacc,'open','Added to your tickets'));
   document.querySelectorAll('[data-sdis]').forEach(b=>b.onclick=()=>setTaskStatus(b.dataset.sdis,'dismissed','Dismissed'));
   document.querySelectorAll('[data-sedit]').forEach(b=>b.onclick=()=>openTask(b.dataset.sedit));
   document.querySelectorAll('[data-jdis]').forEach(b=>b.onclick=()=>{ DISMISSED_JOBS[b.dataset.jdis]=1; render(); });
-  const aa=$('#accAll'); if(aa) aa.onclick=async()=>{ try{ setData(await api('acceptAll',{})); toast('All added ✓'); }catch(e){ toast('Error: '+friendly(e)); } };
+  const aa=$('#accAll'); if(aa) aa.onclick=async()=>{ try{ setData(await api('acceptAll',{})); toast('All added'); }catch(e){ toast('Error: '+friendly(e)); } };
   const ri=$('#addIssue'); if(ri) ri.onclick=()=>openTask(null,'','issue');
   document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>doUndo(b.dataset.undo));
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openTask(b.dataset.edit));
@@ -514,7 +535,7 @@ function openDone(taskId){
     }
     const d = await api('complete',{task_id:id,date:$('#f_date').value,cost:$('#f_cost').value,notes:$('#f_notes').value});
     if(!t){ setData(await api('deleteTask',{id})); } else setData(d);
-    closeModal(); toast('Logged ✓');
+    closeModal(); toast('Logged');
   });
 }
 
@@ -556,7 +577,7 @@ function openTask(id, presetAsset, newKind){
     const task = Object.assign({}, t, {task:name, category:$('#f_cat').value.trim()||'General', asset_id:$('#f_asset').value,
       every_days:$('#f_every').value, next_due:$('#f_next').value, notes:$('#f_notes').value, active:'yes',
       status: isSug ? 'open' : (st ? st.value : 'open')});
-    setData(await api('saveTask',{task})); closeModal(); toast('Saved ✓');
+    setData(await api('saveTask',{task})); closeModal(); toast('Saved');
   });
   const del=$('#m_del'); if(del) del.onclick=e=>{
     if(isSug){ run(e.target, async ()=>{ setData(await api('setStatus',{id,status:'dismissed'})); closeModal(); toast('Dismissed'); }); return; }
@@ -580,7 +601,7 @@ function openProfile(){
   $('#m_save').onclick=e=>run(e.target, async ()=>{
     setData(await api('saveProfile',{profile:{year_built:$('#p_year').value, sqft:$('#p_sqft').value,
       stories:$('#p_stories').value, construction:$('#p_cons').value.trim(), location:$('#p_loc').value.trim(), notes:$('#p_notes').value}}));
-    closeModal(); toast('Saved ✓');
+    closeModal(); toast('Saved');
   });
 }
 
@@ -617,8 +638,8 @@ function openExport(){
   $('#m_cancel').onclick=closeModal;
   $('#x_copy').onclick=async()=>{
     const ta=$('#x_txt');
-    try{ await navigator.clipboard.writeText(txt); toast('Copied ✓'); }
-    catch(e){ ta.focus(); ta.select(); try{ document.execCommand('copy'); toast('Copied ✓'); }catch(e2){ toast('Select the text and copy it manually'); } }
+    try{ await navigator.clipboard.writeText(txt); toast('Copied'); }
+    catch(e){ ta.focus(); ta.select(); try{ document.execCommand('copy'); toast('Copied'); }catch(e2){ toast('Select the text and copy it manually'); } }
   };
 }
 
@@ -697,7 +718,7 @@ function planHtml(){
   if(running) h+='<div class="banner">⏳ Searching for the manual and best practices… a few minutes. You can close this; suggestions will appear on the Due tab.</div>';
   failed.forEach(j=>{ h+='<div class="banner err">Last lookup failed: '+esc(friendly({message:j.error}))+'</div>'; });
   h+='<div class="meta" style="margin-top:8px">Uses Anthropic API credits. To research for free in a Claude chat instead, use <b>Export for research</b> on the Assets tab.</div>';
-  h+='<div class="btns"><button class="btn sec sm" id="a_suggest"'+(running?' disabled':'')+'>💡 '+(running?'Looking up…':(linked.length||sug.length?'Suggest more maintenance':'Suggest maintenance'))+'</button></div>';
+  h+='<div class="btns"><button class="btn sec sm" id="a_suggest"'+(running?' disabled':'')+'>'+(running?'Looking up…':(linked.length||sug.length?'Suggest more maintenance':'Suggest maintenance'))+'</button></div>';
   if(sug.length) h+='<div class="note" style="margin-top:10px"><b>'+sug.length+' suggestion'+(sug.length===1?'':'s')+' waiting for your review.</b> <button class="ghost" id="a_review">Review on Due tab</button></div>';
   if(linked.length) h+='<h2>Tickets for this item</h2>'+linked.map(t=>{ const di=dueInfo(t); return '<div class="meta"><b>'+esc(t.task)+'</b> · <span class="'+di.cls+'">'+di.txt+'</span>'+(t.status==='in_progress'?' · in progress':'')+'</div>'; }).join('');
   h+='<div style="margin-top:8px"><button class="ghost" id="a_addtask">+ Add a task or issue for this item</button></div>';
@@ -736,7 +757,7 @@ function openAsset(id){
     '<label>Notes</label><textarea id="a_notes">'+esc(cur.notes)+'</textarea>'+
     '<label>Photos</label><div id="photoBox">'+photosHtml()+'</div>'+
     '<div class="row" style="margin-top:10px;align-items:center"><select id="p_label" style="width:46%"><option>Data plate</option><option>Unit</option><option>Manual / receipt</option><option>Other</option></select>'+
-    '<label class="btn sec sm" for="p_file" id="p_btn">📷 Add photo</label><input id="p_file" type="file" accept="image/*" hidden></div>'+
+    '<label class="btn sec sm" for="p_file" id="p_btn">Add photo</label><input id="p_file" type="file" accept="image/*" hidden></div>'+
     '<label>Manual (link)</label><input id="a_manual" type="url" placeholder="https://… (filled in if Claude finds it)" value="'+esc(cur.manual_url||'')+'">'+
     '<h2>Maintenance plan</h2><div id="planBox"></div>'+
     '<div class="actions"><button class="btn sec" id="m_cancel">Cancel</button><button class="btn" id="m_save">Save</button></div>'+
@@ -747,7 +768,7 @@ function openAsset(id){
   $('#a_type').onchange=()=>{ const keep=readForm(); cur=keep; $('#attrBox').innerHTML=attrBoxHtml(cur.kind,cur.type,cur.attrs); };
   $('#m_save').onclick=e=>run(e.target, async ()=>{
     const a2=readForm(); if(!a2.name){ toast('Give it a name'); return; }
-    setData(await api('saveAsset',{asset:a2})); closeModal(); toast('Saved ✓');
+    setData(await api('saveAsset',{asset:a2})); closeModal(); toast('Saved');
   });
   $('#p_file').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) addPhoto(f); };
   $('#photoBox').onclick=e=>{ const c=e.target.closest('[data-photo]'); if(c) openPhoto(c.dataset.photo); };
@@ -774,7 +795,7 @@ async function addPhoto(file){
     IMG[d.photo.thumb]='data:image/jpeg;base64,'+tb;
     setData(d);
     $('#photoBox').innerHTML=photosHtml(); hydrate();
-    toast('Photo saved ✓ — tap it to read the label');
+    toast('Photo saved. Tap it to read the label');
   }catch(e){ toast('Photo failed: '+friendly(e)); }
   finally{ btn.textContent=old; }
 }
