@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Home">
-<title>Home Maintenance</title>
+<meta name="apple-mobile-web-app-title" content="Casalisto">
+<link rel="apple-touch-icon" href="avatar.png">
+<link rel="icon" href="avatar.png">
+<title>Casalisto</title>
 <style>
   :root{
     --ink:#0f1722; --muted:#667085; --bg:#f7f8fa; --card:#ffffff; --line:#e4e7ec; --line2:#d0d5dd;
-    --accent:#2556d9; --accent-ink:#ffffff; --accent-soft:#eef2fd; --accent-line:#c8d5f7;
+    --accent:#1f7a6f; --accent-ink:#ffffff; --accent-soft:#e8f4f1; --accent-line:#bfdfd8;
     --ok:#157347; --ok-soft:#e9f6ef; --warn:#a15c07; --warn-soft:#fff6e5; --warn-line:#f0d9a6;
     --bad:#b42318; --bad-soft:#fdeceb; --bad-line:#f3c1bc; --fill:#eef0f4; --overlay:rgba(15,23,34,.4);
     color-scheme:light dark;
@@ -18,7 +20,7 @@
   @media (prefers-color-scheme:dark){
     :root{
       --ink:#eceff4; --muted:#98a2b3; --bg:#0d1117; --card:#161b22; --line:#262d38; --line2:#343c49;
-      --accent:#6b93f5; --accent-ink:#0b1020; --accent-soft:#18213a; --accent-line:#2b3a63;
+      --accent:#4fc3b0; --accent-ink:#06201c; --accent-soft:#12262a; --accent-line:#21474a;
       --ok:#4cc38a; --ok-soft:#12261c; --warn:#e0a040; --warn-soft:#2a2112; --warn-line:#4d3b18;
       --bad:#f5877f; --bad-soft:#2d1716; --bad-line:#5a2723; --fill:#212833; --overlay:rgba(0,0,0,.6);
     }
@@ -30,6 +32,12 @@
   header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);
     -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
     padding:calc(env(safe-area-inset-top) + 12px) 20px 10px}
+  .mascot{display:block;width:120px;margin:0 auto 12px}
+  .banner.think{display:flex;gap:12px;align-items:center}
+  .banner.think img{width:44px;flex:none}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:36px;height:36px;border-radius:9px;object-fit:cover;flex:none}
+  .logo.lg{width:84px;height:84px;border-radius:20px;margin-bottom:14px}
   h1{font-size:28px;font-weight:700;letter-spacing:-.025em;margin:0}
   .sub{color:var(--muted);font-size:14px;margin-top:1px}
   main{padding:6px 16px 112px;max-width:720px;margin:0 auto}
@@ -112,7 +120,8 @@
 
 <div class="lock" id="lock" style="display:none">
   <div class="box">
-    <h1>Home</h1>
+    <img class="logo lg" src="avatar.png" alt="" onerror="this.remove()">
+    <h1>Casalisto</h1>
     <p class="sub">Enter your PIN (stored only on this device).</p>
     <input id="pinIn" type="password" autocomplete="off" placeholder="PIN">
     <div class="err" id="pinErr"></div>
@@ -121,7 +130,7 @@
 </div>
 
 <header>
-  <h1>Home</h1>
+  <div class="brand"><img class="logo" src="avatar.png" alt="" onerror="this.remove()"><h1>Casalisto</h1></div>
   <div class="sub" id="sub">Loading…</div>
 </header>
 <main id="main"></main>
@@ -371,7 +380,7 @@ function sugCard(t){
 
 function jobBanners(){
   let h='';
-  runningJobs().forEach(j=>{ h+='<div class="banner">⏳ Looking up maintenance guidance for <b>'+esc(j.asset_name)+'</b>… this can take a few minutes. You can leave this screen; suggestions will appear here.</div>'; });
+  runningJobs().forEach(j=>{ h+='<div class="banner think"><img src="thinking.png" alt="" onerror="this.remove()"><span>Looking up maintenance guidance for <b>'+esc(j.asset_name)+'</b>… this can take a few minutes. You can leave this screen; suggestions will appear here.</span></div>'; });
   failedJobs().forEach(j=>{ h+='<div class="banner err">Couldn’t finish the lookup for <b>'+esc(j.asset_name)+'</b>: '+esc(friendly({message:j.error}))+' <button class="ghost" data-jdis="'+esc(j.id)+'">Dismiss</button></div>'; });
   return h;
 }
@@ -386,7 +395,7 @@ function viewDue(){
   if(over.length) h += '<h2>Overdue ('+over.length+')</h2>'+over.map(x=>taskCard(x.t)).join('');
   if(soon.length) h += '<h2>Next 30 days</h2>'+soon.map(x=>taskCard(x.t)).join('');
   if(later.length) h += '<h2>Later</h2>'+later.map(x=>taskCard(x.t)).join('');
-  if(!ts.length) h = '<div class="empty">No tasks yet. Add some on the Tasks tab.</div>';
+  if(!ts.length) h = '<div class="empty"><img class="mascot" src="celebrate.png" alt="" onerror="this.remove()"><div>No tasks yet. Add some on the Tasks tab.</div></div>';
   return h;
 }
 
@@ -715,7 +724,7 @@ function planHtml(){
   const life=lifeText(a);
   let h='';
   if(life) h+='<div class="meta">'+life+'</div>';
-  if(running) h+='<div class="banner">⏳ Searching for the manual and best practices… a few minutes. You can close this; suggestions will appear on the Due tab.</div>';
+  if(running) h+='<div class="banner think"><img src="thinking.png" alt="" onerror="this.remove()"><span>Searching for the manual and best practices… a few minutes. You can close this; suggestions will appear on the Due tab.</span></div>';
   failed.forEach(j=>{ h+='<div class="banner err">Last lookup failed: '+esc(friendly({message:j.error}))+'</div>'; });
   h+='<div class="meta" style="margin-top:8px">Uses Anthropic API credits. To research for free in a Claude chat instead, use <b>Export for research</b> on the Assets tab.</div>';
   h+='<div class="btns"><button class="btn sec sm" id="a_suggest"'+(running?' disabled':'')+'>'+(running?'Looking up…':(linked.length||sug.length?'Suggest more maintenance':'Suggest maintenance'))+'</button></div>';
